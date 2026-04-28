@@ -9,50 +9,53 @@ app.use(express.json());
 
 console.log("SERVER RUNNING");
 
-// ✅ CONNECT DB
+// DB
 mongoose.connect("mongodb://127.0.0.1:27017/todoDB")
   .then(() => console.log("MongoDB Connected"))
   .catch(err => console.log(err));
 
-// ✅ SCHEMA
+// Schema
 const Task = mongoose.model("Task", {
   name: String,
   startTime: String,
   endTime: String,
 });
 
-// ✅ ROOT
+// ROOT
 app.get("/", (req, res) => {
   res.send("Backend Working");
 });
 
-// ✅ GET TASKS
+// ✅ GET
 app.get("/api/tasks", async (req, res) => {
   const tasks = await Task.find();
   res.json(tasks);
 });
 
-// ✅ ADD TASK
+// ✅ POST (ADD)
 app.post("/api/tasks", async (req, res) => {
-  const { name, startTime, endTime } = req.body;
-
-  if (!name || !startTime || !endTime) {
-    return res.status(400).json({ message: "All fields required" });
-  }
-
-  const task = new Task({ name, startTime, endTime });
+  const task = new Task(req.body);
   await task.save();
-
   res.json(task);
 });
 
-// ✅ DELETE TASK
+// ✅ PUT (EDIT)
+app.put("/api/tasks/:id", async (req, res) => {
+  const updatedTask = await Task.findByIdAndUpdate(
+    req.params.id,
+    req.body,
+    { new: true }
+  );
+  res.json(updatedTask);
+});
+
+// ✅ DELETE
 app.delete("/api/tasks/:id", async (req, res) => {
   await Task.findByIdAndDelete(req.params.id);
   res.json({ message: "Deleted" });
 });
 
-// ✅ SERVER
+// SERVER
 app.listen(5000, () => {
   console.log("Server running on port 5000");
 });

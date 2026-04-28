@@ -1,38 +1,103 @@
-.App {
-  text-align: center;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+/* LIGHT MODE BACKGROUND */
+.container {
+  height: 100vh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  align-items: center;
+
+  background: linear-gradient(135deg, #667eea, #764ba2, #ff6a00);
+}
+
+/* DARK MODE BACKGROUND */
+.container.dark {
+  background: linear-gradient(135deg, #1e1e2f, #121212);
+}
+
+/* CARD */
+.card {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 30px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  width: 350px;
+  text-align: center;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+/* DARK CARD */
+.dark .card {
+  background: rgba(0, 0, 0, 0.4);
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* INPUT */
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+}
+
+/* TIME INPUTS */
+.time-inputs {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* BUTTON */
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* TOGGLE BUTTON */
+.toggle-btn {
+  background: #444;
+  color: white;
+}
+
+/* ADD BUTTON */
+.add-btn {
+  background: #00c6ff;
+  color: white;
+}
+
+/* TASK LIST */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: rgba(255, 255, 255, 0.2);
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* DARK LIST */
+.dark li {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* EDIT BUTTON */
+.edit {
+  background: #fbc531;
+}
+
+/* DELETE BUTTON */
+.delete {
+  background: #e84118;
+  color: white;
 }

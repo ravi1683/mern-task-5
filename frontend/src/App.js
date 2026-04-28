@@ -1,30 +1,26 @@
 import React, { useState, useEffect } from "react";
+import "./App.css";
 
 function App() {
   const [task, setTask] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [tasks, setTasks] = useState([]);
+  const [editId, setEditId] = useState(null);
+  const [darkMode, setDarkMode] = useState(false);
 
-  // ✅ FORMAT TIME (AM/PM)
   const formatTime = (time) => {
     if (!time) return "";
-
-    let [hours, minutes] = time.split(":");
-    hours = parseInt(hours);
-
-    const ampm = hours >= 12 ? "PM" : "AM";
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-
-    return `${hours}:${minutes} ${ampm}`;
+    let [h, m] = time.split(":");
+    h = parseInt(h);
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
   };
 
-  // ✅ FETCH TASKS
   const fetchTasks = async () => {
     const res = await fetch("http://localhost:5000/api/tasks");
     const data = await res.json();
-    console.log(data); // DEBUG
     setTasks(data);
   };
 
@@ -32,92 +28,99 @@ function App() {
     fetchTasks();
   }, []);
 
-  // ✅ ADD TASK
-  const addTask = async () => {
+  const handleSubmit = async () => {
     if (!task || !startTime || !endTime) {
-      alert("Please enter task and time");
+      alert("Fill all fields");
       return;
     }
 
-    if (endTime <= startTime) {
-      alert("End time must be after start time");
-      return;
+    if (editId) {
+      await fetch(`http://localhost:5000/api/tasks/${editId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: task, startTime, endTime }),
+      });
+      setEditId(null);
+    } else {
+      await fetch("http://localhost:5000/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: task, startTime, endTime }),
+      });
     }
-
-    await fetch("http://localhost:5000/api/tasks", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: task,
-        startTime: startTime,
-        endTime: endTime,
-      }),
-    });
 
     setTask("");
     setStartTime("");
     setEndTime("");
-
     fetchTasks();
   };
 
-  // ✅ DELETE TASK
   const deleteTask = async (id) => {
     await fetch(`http://localhost:5000/api/tasks/${id}`, {
       method: "DELETE",
     });
-
     fetchTasks();
   };
 
+  const editTask = (t) => {
+    setTask(t.name);
+    setStartTime(t.startTime);
+    setEndTime(t.endTime);
+    setEditId(t._id);
+  };
+
   return (
-    <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <h1>To-Do App ⏰</h1>
+    <div className={darkMode ? "container dark" : "container"}>
+      <div className="card">
+        <h1>To-Do App ⏰</h1>
 
-      {/* INPUT */}
-      <input
-        value={task}
-        onChange={(e) => setTask(e.target.value)}
-        placeholder="Enter task"
-      />
+        {/* DARK MODE BUTTON */}
+        <button className="toggle-btn" onClick={() => setDarkMode(!darkMode)}>
+          {darkMode ? "Light Mode ☀️" : "Dark Mode 🌙"}
+        </button>
 
-      <br /><br />
+        <input
+          value={task}
+          onChange={(e) => setTask(e.target.value)}
+          placeholder="Enter task"
+        />
 
-      <input
-        type="time"
-        value={startTime}
-        onChange={(e) => setStartTime(e.target.value)}
-      />
+        <div className="time-inputs">
+          <input
+            type="time"
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+          />
+          <input
+            type="time"
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+          />
+        </div>
 
-      <input
-        type="time"
-        value={endTime}
-        onChange={(e) => setEndTime(e.target.value)}
-      />
+        <button className="add-btn" onClick={handleSubmit}>
+          {editId ? "Update Task" : "Add Task"}
+        </button>
 
-      <br /><br />
+        <ul>
+          {tasks.map((t) => (
+            <li key={t._id}>
+              <span>
+                {t.name} ⏰ {formatTime(t.startTime)} → {formatTime(t.endTime)}
+              </span>
 
-      <button onClick={addTask}>Add Task</button>
-
-      {/* LIST */}
-      <ul style={{ listStyle: "none", padding: 0 }}>
-        {tasks.map((t) => (
-          <li key={t._id} style={{ marginTop: "10px" }}>
-            {t.name} ⏰{" "}
-            {t.startTime ? formatTime(t.startTime) : "No Time"} →{" "}
-            {t.endTime ? formatTime(t.endTime) : ""}
-
-            <button
-              onClick={() => deleteTask(t._id)}
-              style={{ marginLeft: "10px" }}
-            >
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+              <div>
+                <button className="edit" onClick={() => editTask(t)}>
+                  Edit
+                </button>
+                <button className="delete" onClick={() => deleteTask(t._id)}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
