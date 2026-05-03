@@ -1,9 +1,10 @@
+/* FULL PAGE BACKGROUND */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
 }
 
-/* LIGHT MODE BACKGROUND */
+/* GRADIENT BACKGROUND */
 .container {
   height: 100vh;
   display: flex;
@@ -11,27 +12,25 @@ body {
   align-items: center;
 
   background: linear-gradient(135deg, #667eea, #764ba2, #ff6a00);
+  background-size: 400% 400%;
+  animation: gradientMove 10s ease infinite;
 }
 
-/* DARK MODE BACKGROUND */
-.container.dark {
-  background: linear-gradient(135deg, #1e1e2f, #121212);
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
-/* CARD */
 .card {
   background: rgba(255, 255, 255, 0.15);
   padding: 30px;
   border-radius: 20px;
   backdrop-filter: blur(10px);
-  width: 350px;
+  width: 320px;
   text-align: center;
   color: white;
-}
-
-/* DARK CARD */
-.dark .card {
-  background: rgba(0, 0, 0, 0.4);
 }
 
 /* INPUT */
@@ -44,60 +43,17 @@ input {
   outline: none;
 }
 
-/* TIME INPUTS */
-.time-inputs {
-  display: flex;
-  justify-content: space-between;
-}
-
 /* BUTTON */
 button {
   padding: 10px 15px;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  margin-top: 10px;
-}
-
-/* TOGGLE BUTTON */
-.toggle-btn {
-  background: #444;
-  color: white;
-}
-
-/* ADD BUTTON */
-.add-btn {
   background: #00c6ff;
   color: white;
 }
 
-/* TASK LIST */
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  background: rgba(255, 255, 255, 0.2);
-  margin-top: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  display: flex;
-  justify-content: space-between;
-}
-
-/* DARK LIST */
-.dark li {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-/* EDIT BUTTON */
-.edit {
-  background: #fbc531;
-}
-
-/* DELETE BUTTON */
-.delete {
-  background: #e84118;
-  color: white;
+/* BUTTON HOVER */
+button:hover {
+  background: #0072ff;
 }

@@ -2,82 +2,109 @@ import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
-  const [task, setTask] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
-  const [tasks, setTasks] = useState([]);
-  const [editId, setEditId] = useState(null);
-  const [darkMode, setDarkMode] = useState(false);
+  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const formatTime = (time) => {
-    if (!time) return "";
-    let [h, m] = time.split(":");
-    h = parseInt(h);
-    const ampm = h >= 12 ? "PM" : "AM";
-    h = h % 12 || 12;
-    return `${h}:${m} ${ampm}`;
+  const [task, setTask] = useState("");
+  const [tasks, setTasks] = useState([]);
+
+  // 🔐 LOGIN
+  const login = async () => {
+    const res = await fetch("http://localhost:5000/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await res.json();
+
+    if (data.token) {
+      localStorage.setItem("token", data.token);
+      setToken(data.token);
+    } else {
+      alert(data.msg);
+    }
   };
 
+  // 📥 FETCH TASKS
   const fetchTasks = async () => {
-    const res = await fetch("http://localhost:5000/api/tasks");
+    const res = await fetch("http://localhost:5000/api/tasks", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     const data = await res.json();
     setTasks(data);
   };
 
   useEffect(() => {
-    fetchTasks();
-  }, []);
+    if (token) fetchTasks();
+  }, [token]);
 
-  const handleSubmit = async () => {
-    if (!task || !startTime || !endTime) {
-      alert("Fill all fields");
-      return;
-    }
+  // ➕ ADD TASK
+  const addTask = async () => {
+    if (!task) return;
 
-    if (editId) {
-      await fetch(`http://localhost:5000/api/tasks/${editId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: task, startTime, endTime }),
-      });
-      setEditId(null);
-    } else {
-      await fetch("http://localhost:5000/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: task, startTime, endTime }),
-      });
-    }
+    await fetch("http://localhost:5000/api/tasks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: task }),
+    });
 
     setTask("");
-    setStartTime("");
-    setEndTime("");
     fetchTasks();
   };
 
+  // ❌ DELETE TASK
   const deleteTask = async (id) => {
     await fetch(`http://localhost:5000/api/tasks/${id}`, {
       method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
     });
+
     fetchTasks();
   };
 
-  const editTask = (t) => {
-    setTask(t.name);
-    setStartTime(t.startTime);
-    setEndTime(t.endTime);
-    setEditId(t._id);
+  // 🚪 LOGOUT
+  const logout = () => {
+    localStorage.removeItem("token");
+    setToken(null);
   };
 
-  return (
-    <div className={darkMode ? "container dark" : "container"}>
-      <div className="card">
-        <h1>To-Do App ⏰</h1>
+  // 🎨 LOGIN PAGE
+  if (!token) {
+    return (
+      <div className="container">
+        <div className="card">
+          <h2>Login</h2>
 
-        {/* DARK MODE BUTTON */}
-        <button className="toggle-btn" onClick={() => setDarkMode(!darkMode)}>
-          {darkMode ? "Light Mode ☀️" : "Dark Mode 🌙"}
-        </button>
+          <input
+            type="email"
+            placeholder="Enter Email"
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Enter Password"
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button onClick={login}>Login</button>
+        </div>
+      </div>
+    );
+  }
+
+  // 🎯 TODO PAGE
+  return (
+    <div className="container">
+      <div className="card">
+        <h1>To-Do App</h1>
+
+        <button onClick={logout}>Logout</button>
 
         <input
           value={task}
@@ -85,38 +112,13 @@ function App() {
           placeholder="Enter task"
         />
 
-        <div className="time-inputs">
-          <input
-            type="time"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-          />
-          <input
-            type="time"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-          />
-        </div>
-
-        <button className="add-btn" onClick={handleSubmit}>
-          {editId ? "Update Task" : "Add Task"}
-        </button>
+        <button onClick={addTask}>Add Task</button>
 
         <ul>
           {tasks.map((t) => (
             <li key={t._id}>
-              <span>
-                {t.name} ⏰ {formatTime(t.startTime)} → {formatTime(t.endTime)}
-              </span>
-
-              <div>
-                <button className="edit" onClick={() => editTask(t)}>
-                  Edit
-                </button>
-                <button className="delete" onClick={() => deleteTask(t._id)}>
-                  Delete
-                </button>
-              </div>
+              {t.name}
+              <button onClick={() => deleteTask(t._id)}>Delete</button>
             </li>
           ))}
         </ul>
