@@ -1,59 +1,143 @@
-/* FULL PAGE BACKGROUND */
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  font-family: Arial;
 }
 
-/* GRADIENT BACKGROUND */
 .container {
-  height: 100vh;
+  min-height: 100vh;
+
   display: flex;
+
   justify-content: center;
+
   align-items: center;
 
-  background: linear-gradient(135deg, #667eea, #764ba2, #ff6a00);
-  background-size: 400% 400%;
-  animation: gradientMove 10s ease infinite;
+  background: linear-gradient(
+    135deg,
+    #141e30,
+    #243b55,
+    #000000
+  );
+
+  color: white;
 }
 
+.card,
+.dashboard {
 
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
+  background: rgba(255,255,255,0.1);
 
-.card {
-  background: rgba(255, 255, 255, 0.15);
   padding: 30px;
+
   border-radius: 20px;
+
   backdrop-filter: blur(10px);
-  width: 320px;
-  text-align: center;
-  color: white;
-}
 
-/* INPUT */
-input {
   width: 90%;
-  padding: 10px;
+  max-width: 900px;
+
+}
+
+input,
+textarea {
+
+  width: 100%;
+
+  padding: 12px;
+
   margin: 10px 0;
-  border-radius: 8px;
+
   border: none;
+
+  border-radius: 10px;
+
   outline: none;
+
 }
 
-/* BUTTON */
 button {
-  padding: 10px 15px;
+
+  padding: 10px 20px;
+
   border: none;
-  border-radius: 8px;
+
+  border-radius: 10px;
+
   cursor: pointer;
+
   background: #00c6ff;
+
   color: white;
+
+  margin-top: 10px;
+
 }
 
-/* BUTTON HOVER */
 button:hover {
+
   background: #0072ff;
+
+}
+
+.switch {
+
+  cursor: pointer;
+
+  color: #00c6ff;
+
+}
+
+.topbar {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+}
+
+.notesGrid {
+
+  display: grid;
+
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(250px, 1fr)
+  );
+
+  gap: 20px;
+
+  margin-top: 20px;
+
+}
+
+.noteCard {
+
+  background: rgba(255,255,255,0.1);
+
+  padding: 20px;
+
+  border-radius: 15px;
+
+}
+
+.pagination {
+
+  margin-top: 20px;
+
+  display: flex;
+
+  justify-content: center;
+
+  gap: 20px;
+
+}
+
+textarea {
+
+  height: 100px;
+
+  resize: none;
+
 }

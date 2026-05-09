@@ -1,107 +1,545 @@
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
+const { body, validationResult } = require("express-validator");
+
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-const SECRET = "mysecretkey";
+/* =========================
+   DATABASE
+========================= */
 
+mongoose.connect(process.env.MONGO_URI)
+.then(() => console.log("MongoDB Connected"))
+.catch(err => console.log(err));
 
-mongoose.connect("mongodb://127.0.0.1:27017/authTodoDB")
-  .then(async () => {
-    console.log("MongoDB Connected");
+/* =========================
+   MODELS
+========================= */
 
-   
-    const existing = await User.findOne({ email: "ravishankra01@gmail.com" });
-    if (!existing) {
-      const hashed = await bcrypt.hash("ravi1234", 10);
-      await User.create({
-        name: "Ravi",
-        email: "ravishankra01@gmail.com",
-        password: hashed
-      });
-      console.log("Default user created");
-    } else {
-      console.log("Default user already exists");
-    }
-  })
-  .catch(err => console.log(err));
-
-// USER MODEL
 const User = mongoose.model("User", {
+
   name: String,
-  email: String,
+
+  email: {
+    type: String,
+    unique: true
+  },
+
   password: String,
+
+  role: {
+    type: String,
+    default: "user"
+  }
+
 });
 
-// TASK MODEL
-const Task = mongoose.model("Task", {
-  name: String,
-  userId: String,
+const Note = mongoose.model("Note", {
+
+  title: String,
+
+  content: String,
+
+  userId: String
+
 });
 
-// AUTH MIDDLEWARE
+/* =========================
+   AUTH MIDDLEWARE
+========================= */
+
 const auth = (req, res, next) => {
+
   const token = req.headers.authorization?.split(" ")[1];
-  if (!token) return res.status(401).json({ msg: "No token" });
+
+  if (!token) {
+    return res.status(401).json({
+      msg: "No token"
+    });
+  }
 
   try {
-    const decoded = jwt.verify(token, SECRET);
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
     req.user = decoded;
+
     next();
+
   } catch {
-    res.status(401).json({ msg: "Invalid token" });
+
+    res.status(401).json({
+      msg: "Invalid token"
+    });
+
   }
+
 };
 
-// SIGNUP
-app.post("/api/signup", async (req, res) => {
-  const { name, email, password } = req.body;
+/* =========================
+   ADMIN MIDDLEWARE
+========================= */
 
-  const existing = await User.findOne({ email });
-  if (existing) return res.json({ msg: "User already exists" });
+const admin = (req, res, next) => {
 
-  const hashed = await bcrypt.hash(password, 10);
-  await User.create({ name, email, password: hashed });
+  if (req.user.role !== "admin") {
 
-  res.json({ msg: "Registered" });
+    return res.status(403).json({
+      msg: "Admin only"
+    });
+
+  }
+
+  next();
+
+};
+
+/* =========================
+   ROOT
+========================= */
+
+app.get("/", (req, res) => {
+
+  res.send("Task-5 Backend Running");
+
 });
 
-// LOGIN
-app.post("/api/login", async (req, res) => {
-  const { email, password } = req.body;
+/* =========================
+   SIGNUP
+========================= */
 
-  const user = await User.findOne({ email });
-  if (!user) return res.json({ msg: "User not found" });
+app.post(
+  "/api/signup",
 
-  const match = await bcrypt.compare(password, user.password);
-  if (!match) return res.json({ msg: "Wrong password" });
+  body("name").notEmpty(),
+  body("email").isEmail(),
+  body("password").isLength({ min: 5 }),
 
-  const token = jwt.sign({ id: user._id }, SECRET);
-  res.json({ token });
+  async (req, res) => {
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+
+      return res.status(400).json(errors);
+
+    }
+
+    try {
+
+      const { name, email, password } = req.body;
+
+      const existing = await User.findOne({ email });
+
+      if (existing) {
+
+        return res.json({
+          msg: "User already exists"
+        });
+
+      }
+
+      const hashed = await bcrypt.hash(password, 10);
+
+      const user = await User.create({
+
+        name,
+        email,
+        password: hashed
+
+      });
+
+      res.json({
+        msg: "Signup successful",
+        user
+      });
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
 });
 
-// TASK ROUTES
-app.get("/api/tasks", auth, async (req, res) => {
-  const tasks = await Task.find({ userId: req.user.id });
-  res.json(tasks);
+/* =========================
+   LOGIN
+========================= */
+
+app.post(
+  "/api/login",
+
+  async (req, res) => {
+
+    try {
+
+      const { email, password } = req.body;
+
+      const user = await User.findOne({ email });
+
+      if (!user) {
+
+        return res.json({
+          msg: "User not found"
+        });
+
+      }
+
+      const match = await bcrypt.compare(
+        password,
+        user.password
+      );
+
+      if (!match) {
+
+        return res.json({
+          msg: "Wrong password"
+        });
+
+      }
+
+      const token = jwt.sign(
+
+        {
+          id: user._id,
+          role: user.role
+        },
+
+        process.env.JWT_SECRET,
+
+        {
+          expiresIn: "1d"
+        }
+
+      );
+
+      res.json({
+        token,
+        role: user.role
+      });
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
 });
 
-app.post("/api/tasks", auth, async (req, res) => {
-  const task = await Task.create({
-    name: req.body.name,
-    userId: req.user.id
-  });
-  res.json(task);
+/* =========================
+   CREATE NOTE
+========================= */
+
+app.post(
+  "/api/notes",
+
+  auth,
+
+  body("title").notEmpty(),
+  body("content").isLength({ min: 5 }),
+
+  async (req, res) => {
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+
+      return res.status(400).json(errors);
+
+    }
+
+    try {
+
+      const note = await Note.create({
+
+        title: req.body.title,
+        content: req.body.content,
+        userId: req.user.id
+
+      });
+
+      res.json(note);
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
 });
 
-app.delete("/api/tasks/:id", auth, async (req, res) => {
-  await Task.findByIdAndDelete(req.params.id);
-  res.json({ msg: "Deleted" });
+/* =========================
+   GET USER NOTES
+========================= */
+
+app.get(
+  "/api/notes",
+
+  auth,
+
+  async (req, res) => {
+
+    try {
+
+      const notes = await Note.find({
+
+        userId: req.user.id
+
+      });
+
+      res.json(notes);
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
 });
 
-app.listen(5000, () => console.log("Server running on 5000"));
+/* =========================
+   UPDATE NOTE
+========================= */
+
+app.put(
+  "/api/notes/:id",
+
+  auth,
+
+  async (req, res) => {
+
+    try {
+
+      const note = await Note.findById(
+        req.params.id
+      );
+
+      if (!note) {
+
+        return res.json({
+          msg: "Note not found"
+        });
+
+      }
+
+      // OWNER CHECK
+
+      if (note.userId !== req.user.id) {
+
+        return res.status(403).json({
+          msg: "Not allowed"
+        });
+
+      }
+
+      const updated = await Note.findByIdAndUpdate(
+
+        req.params.id,
+
+        req.body,
+
+        { new: true }
+
+      );
+
+      res.json(updated);
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
+});
+
+/* =========================
+   DELETE NOTE
+========================= */
+
+app.delete(
+  "/api/notes/:id",
+
+  auth,
+
+  async (req, res) => {
+
+    try {
+
+      const note = await Note.findById(
+        req.params.id
+      );
+
+      if (!note) {
+
+        return res.json({
+          msg: "Note not found"
+        });
+
+      }
+
+      // OWNER CHECK
+
+      if (note.userId !== req.user.id) {
+
+        return res.status(403).json({
+          msg: "Not allowed"
+        });
+
+      }
+
+      await Note.findByIdAndDelete(
+        req.params.id
+      );
+
+      res.json({
+        msg: "Deleted"
+      });
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
+});
+
+/* =========================
+   SEARCH NOTES
+========================= */
+
+app.get(
+  "/api/notes/search/:text",
+
+  auth,
+
+  async (req, res) => {
+
+    try {
+
+      const notes = await Note.find({
+
+        title: {
+          $regex: req.params.text,
+          $options: "i"
+        },
+
+        userId: req.user.id
+
+      });
+
+      res.json(notes);
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
+});
+
+/* =========================
+   PAGINATION
+========================= */
+
+app.get(
+  "/api/notes/page/:page",
+
+  auth,
+
+  async (req, res) => {
+
+    try {
+
+      const limit = 5;
+
+      const page = parseInt(
+        req.params.page
+      );
+
+      const notes = await Note.find({
+
+        userId: req.user.id
+
+      })
+
+      .skip((page - 1) * limit)
+
+      .limit(limit);
+
+      res.json(notes);
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
+});
+
+/* =========================
+   ADMIN ROUTE
+========================= */
+
+app.get(
+  "/api/admin/notes",
+
+  auth,
+  admin,
+
+  async (req, res) => {
+
+    try {
+
+      const notes = await Note.find();
+
+      res.json(notes);
+
+    } catch (err) {
+
+      res.status(500).json({
+        msg: err.message
+      });
+
+    }
+
+});
+
+/* =========================
+   SERVER
+========================= */
+
+app.listen(process.env.PORT, () => {
+
+  console.log(
+    `Server running on ${process.env.PORT}`
+  );
+
+});
