@@ -6,7 +6,7 @@ A full-stack Notes Application built using the **MERN Stack** with secure authen
 
 #  Features
 
-## 🔐 Authentication & Security
+## Authentication & Security
 
 * User Signup & Login
 * JWT Authentication
@@ -33,7 +33,7 @@ A full-stack Notes Application built using the **MERN Stack** with secure authen
 
 ---
 
-## 🎨 Frontend Features
+##  Frontend Features
 
 * Modern Responsive UI
 * Gradient Background
@@ -43,7 +43,7 @@ A full-stack Notes Application built using the **MERN Stack** with secure authen
 
 ---
 
-# 🛠️ Tech Stack
+#  Tech Stack
 
 ## Frontend
 
@@ -68,7 +68,7 @@ A full-stack Notes Application built using the **MERN Stack** with secure authen
 
 ---
 
-# 📂 Project Structure
+#  Project Structure
 
 ```id="1t9xqk"
 mern-task-5/
@@ -91,9 +91,9 @@ mern-task-5/
 
 ---
 
-# ⚙️ Installation & Setup
+#  Installation & Setup
 
-## 1️⃣ Clone Repository
+## 1️ Clone Repository
 
 ```id="7x3mqa"
 git clone https://github.com/ravi1683/mern-task-5.git
@@ -103,9 +103,9 @@ cd mern-task-5
 
 ---
 
-# 🔥 Backend Setup
+#  Backend Setup
 
-## 2️⃣ Go to Backend Folder
+## 2️ Go to Backend Folder
 
 ```id="4v8nsp"
 cd backend
@@ -113,7 +113,7 @@ cd backend
 
 ---
 
-## 3️⃣ Install Dependencies
+## 3️ Install Dependencies
 
 ```id="8b2zpw"
 npm install
@@ -121,7 +121,7 @@ npm install
 
 ---
 
-## 4️⃣ Create `.env` File
+## 4️ Create `.env` File
 
 ```env id="9f5xrl"
 PORT=5000
@@ -133,7 +133,7 @@ JWT_SECRET=mysecretkey
 
 ---
 
-## 5️⃣ Run Backend Server
+## 5️ Run Backend Server
 
 ```id="6r2mht"
 node server.js
@@ -147,9 +147,9 @@ http://localhost:5000
 
 ---
 
-# 🎨 Frontend Setup
+#  Frontend Setup
 
-## 6️⃣ Open Frontend Folder
+## 6️ Open Frontend Folder
 
 ```id="3z7xka"
 cd frontend
@@ -157,7 +157,7 @@ cd frontend
 
 ---
 
-## 7️⃣ Install Dependencies
+## 7️ Install Dependencies
 
 ```id="1v6wpo"
 npm install
@@ -165,7 +165,7 @@ npm install
 
 ---
 
-## 8️⃣ Start React App
+## 8️ Start React App
 
 ```id="5m2xqv"
 npm start
@@ -179,7 +179,7 @@ http://localhost:3000
 
 ---
 
-# 🔗 API Endpoints
+#  API Endpoints
 
 | Method | Endpoint                  | Description    |
 | ------ | ------------------------- | -------------- |
@@ -194,9 +194,9 @@ http://localhost:3000
 
 ---
 
-# 📸 Screenshots
+#  Screenshots
 
-## 🔐 Login Page
+##  Login Page
 
 *Add screenshot here*
 
@@ -206,7 +206,7 @@ frontend/screenshots/login.png
 
 ---
 
-## 📝 Dashboard
+##  Dashboard
 
 *Add screenshot here*
 
@@ -216,7 +216,7 @@ frontend/screenshots/dashboard.png
 
 ---
 
-# 🎯 Learning Outcomes
+#  Learning Outcomes
 
 This project helped in understanding:
 
@@ -231,7 +231,7 @@ This project helped in understanding:
 
 ---
 
-# 🚀 Future Improvements
+#  Future Improvements
 
 *  Edit Notes Feature
 *  Dark Mode Toggle
